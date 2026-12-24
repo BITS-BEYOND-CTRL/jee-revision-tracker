@@ -405,7 +405,7 @@ body, .card, .panel, input, select, textarea, .button {
 .scene-city{position:absolute;z-index:2;left:7%;top:43%;width:42%;height:23%;display:flex;align-items:flex-end;gap:4px;padding:0 8px}
 .scene-city span{flex:1;background:rgba(15,23,42,.72);border-radius:5px 5px 0 0;position:relative}
 .scene-city span:nth-child(1){height:52%}.scene-city span:nth-child(2){height:82%}.scene-city span:nth-child(3){height:64%}.scene-city span:nth-child(4){height:95%}.scene-city span:nth-child(5){height:58%}
-.scene-city span::after{content:"";position:absolute;inset:12px 7px;background-image:radial-gradient(circle,#fde68a 2px,transparent 2.4px);background-size:13px 17px;opacity:.85;animation:cityLights 4s ease-in-out infinite alternate}
+.scene-city span::after{content:"";position:absolute;inset:12px 7px;background-image:radial-gradient(circle,#fde68a 2px,transparent 2.4px);background-size:13px 17px;opacity:.85;animation:cityLightsSlow 18s ease-in-out infinite}
 .scene-window{position:absolute;z-index:5;left:7%;top:8%;width:42%;height:58%;border:12px solid #171126;border-radius:18px;background:transparent;cursor:pointer;padding:0}
 .scene-window::before,.scene-window::after{content:"";position:absolute;background:#171126}
 .scene-window::before{left:50%;top:0;width:9px;height:100%;transform:translateX(-50%)}
@@ -466,7 +466,19 @@ body, .card, .panel, input, select, textarea, .button {
 @keyframes windowShine{0%,55%{transform:translateX(-120%)}85%,100%{transform:translateX(120%)}}
 @keyframes starsTwinkle{from{opacity:.35}to{opacity:1}}
 @keyframes moonFloat{from{transform:translateY(0)}to{transform:translateY(12px)}}
-@keyframes cityLights{from{opacity:.45}to{opacity:1}}
+@keyframes cityLightsSlow{
+  0%,100%{opacity:.92;filter:hue-rotate(0deg) brightness(1)}
+  22%{opacity:.38;filter:hue-rotate(-18deg) brightness(.72)}
+  38%{opacity:.16;filter:hue-rotate(24deg) brightness(.55)}
+  58%{opacity:.72;filter:hue-rotate(58deg) brightness(1.08)}
+  76%{opacity:1;filter:hue-rotate(112deg) brightness(1.16)}
+  88%{opacity:.55;filter:hue-rotate(42deg) brightness(.86)}
+}
+.scene-city span:nth-child(1)::after{animation-duration:21s;animation-delay:-4s}
+.scene-city span:nth-child(2)::after{animation-duration:17s;animation-delay:-11s}
+.scene-city span:nth-child(3)::after{animation-duration:24s;animation-delay:-7s}
+.scene-city span:nth-child(4)::after{animation-duration:19s;animation-delay:-15s}
+.scene-city span:nth-child(5)::after{animation-duration:26s;animation-delay:-2s}
 @keyframes rainFall{from{background-position:0 -90px}to{background-position:-28px 90px}}
 @keyframes particleFall{to{transform:translate3d(var(--drift),560px,0) rotate(320deg)}}
 @keyframes lampFlicker{0%,100%{filter:drop-shadow(0 0 22px var(--glow))}48%{filter:drop-shadow(0 0 30px var(--glow))}52%{filter:drop-shadow(0 0 16px var(--glow))}}
