@@ -33,6 +33,10 @@ desktops, with touch-friendly controls and safe-area support.
 - Mistake log by subject and error type
 - Search, subject/group/status filters and multiple sort options
 - Custom topics
+- Animated lo-fi focus room with Rainy Night, Sakura Dawn, Cozy Sunset and Forest Morning scenes
+- Interactive lamp, window, vinyl player and cat
+- Browser-generated lo-fi chords and rain sound with volume control
+- Full-screen focus mode
 - Smooth animations with an on/off toggle and reduced-motion support
 - Light/dark mode, printable revision sheet and offline support after first visit
 - Optional PIN lock for casual-access protection

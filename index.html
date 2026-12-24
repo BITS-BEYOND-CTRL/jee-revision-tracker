@@ -70,6 +70,61 @@
       <article class="stat card"><span id="openErrors">0</span><small>open mistakes to fix</small></article>
     </section>
 
+
+    <section class="panel lofi-panel" id="focusRoom">
+      <div class="section-heading">
+        <div>
+          <p class="eyebrow">Lo-fi focus room</p>
+          <h2>Your animated study room</h2>
+          <p class="muted">Inspired by cozy lo-fi rooms and aesthetic focus dashboards. Tap the lamp, window, vinyl or cat — everything in the room reacts.</p>
+        </div>
+        <div class="toolbar scene-themes" role="group" aria-label="Room theme">
+          <button class="button scene-theme active" type="button" data-scene="rainy">Rainy Night</button>
+          <button class="button scene-theme" type="button" data-scene="sakura">Sakura Dawn</button>
+          <button class="button scene-theme" type="button" data-scene="sunset">Cozy Sunset</button>
+          <button class="button scene-theme" type="button" data-scene="forest">Forest Morning</button>
+        </div>
+      </div>
+
+      <div class="lofi-scene" id="lofiScene" data-scene="rainy" aria-label="Animated lo-fi study room">
+        <div class="scene-sky"></div>
+        <div class="scene-stars" aria-hidden="true"></div>
+        <div class="scene-moon" aria-hidden="true"></div>
+        <div class="scene-city" aria-hidden="true"><span></span><span></span><span></span><span></span><span></span></div>
+        <button class="scene-window" id="sceneWindow" type="button" aria-label="Change room view">
+          <span class="window-cross"></span><span class="rain-layer"></span>
+        </button>
+        <div class="scene-particles" id="sceneParticles" aria-hidden="true"></div>
+        <div class="scene-shelf" aria-hidden="true"><span></span><span></span><span></span><span></span></div>
+        <button class="scene-lamp" id="sceneLamp" type="button" aria-label="Toggle lamp">
+          <span class="lamp-shade"></span><span class="lamp-stem"></span><span class="lamp-base"></span><span class="lamp-glow"></span>
+        </button>
+        <div class="scene-desk" aria-hidden="true"></div>
+        <div class="scene-laptop" aria-hidden="true">
+          <div class="laptop-screen"><div class="equalizer"><span></span><span></span><span></span><span></span><span></span><span></span><span></span></div></div>
+          <div class="laptop-base"></div>
+        </div>
+        <button class="scene-vinyl" id="sceneVinyl" type="button" aria-label="Play or pause lo-fi music">
+          <span class="vinyl-disc"><span></span></span>
+        </button>
+        <div class="scene-coffee" aria-hidden="true"><span class="steam steam-one"></span><span class="steam steam-two"></span><span class="cup"></span></div>
+        <button class="scene-cat" id="sceneCat" type="button" aria-label="Say hello to the cat">
+          <span class="cat-body"></span><span class="cat-head"></span><span class="cat-ear left"></span><span class="cat-ear right"></span><span class="cat-tail"></span><span class="cat-eye left"></span><span class="cat-eye right"></span>
+        </button>
+        <div class="scene-plant" aria-hidden="true"><span class="leaf one"></span><span class="leaf two"></span><span class="leaf three"></span><span class="pot"></span></div>
+        <div class="scene-clock" aria-hidden="true"><span id="sceneClock">25:00</span><small>focus</small></div>
+        <p class="scene-message" id="sceneMessage">Rain outside, warm lamp inside. Ready when you are.</p>
+      </div>
+
+      <div class="button-row lofi-controls">
+        <button class="button primary" id="musicToggle" type="button">Play lo-fi</button>
+        <button class="button" id="rainToggle" type="button">Rain sound</button>
+        <button class="button" id="focusModeButton" type="button">Full-screen focus</button>
+        <label class="volume-control">Volume <input id="ambientVolume" type="range" min="0" max="100" value="45"></label>
+      </div>
+      <p class="muted">The music and rain are generated live in your browser — no downloads, no tracking and nothing leaves your device.</p>
+    </section>
+
     <section class="two-column" id="today">
       <article class="panel">
         <p class="eyebrow">Today</p>

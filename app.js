@@ -149,6 +149,7 @@ function defaultState() {
     targetScore: 220,
     theme: "light",
     animations: true,
+    scene: "rainy",
     pinSalt: "",
     pinHash: ""
   };
@@ -213,6 +214,7 @@ function sanitizeState(input) {
     targetScore: Math.round(clampNumber(input.targetScore, 0, 300, 220)),
     theme: input.theme === "dark" ? "dark" : "light",
     animations: input.animations !== false,
+    scene: ["rainy", "sakura", "sunset", "forest"].includes(input.scene) ? input.scene : "rainy",
     pinSalt: /^[A-Za-z0-9+/=]{8,128}$/.test(input.pinSalt || "") ? input.pinSalt : "",
     pinHash: /^[a-f0-9]{64}$/.test(input.pinHash || "") ? input.pinHash : ""
   };
@@ -702,6 +704,8 @@ function paintTimer() {
   $("#timerDisplay").textContent = `${String(minutes).padStart(2, "0")}:${String(seconds).padStart(2, "0")}`;
   $("#timerStart").textContent = timerInterval ? "Pause" : (timerRemaining < timerMinutes * 60 ? "Resume" : "Start");
   $("#timerDisplay").classList.toggle("running", Boolean(timerInterval));
+  const sceneClock = $("#sceneClock");
+  if (sceneClock) sceneClock.textContent = $("#timerDisplay").textContent;
 }
 function stopTimer() {
   if (timerInterval) clearInterval(timerInterval);
@@ -1026,3 +1030,214 @@ $("#installButton").addEventListener("click", async () => {
     : "If no install prompt appears, use your browser menu and choose Install app or Add to Home screen. The website also works without installing.";
   document.querySelector("#devices").scrollIntoView({ behavior: "smooth" });
 });
+
+// Animated lo-fi focus room with generated ambient audio.
+const sceneMessages = {
+  rainy: "Rain outside, warm lamp inside. Ready when you are.",
+  sakura: "Sakura dawn. One topic, one calm breath, one small win.",
+  sunset: "Golden hour focus. Finish strong, then rest properly.",
+  forest: "Forest morning. Fresh mind, clear target, steady progress."
+};
+function buildSceneParticles() {
+  const container = $("#sceneParticles");
+  container.replaceChildren();
+  for (let i = 0; i < 30; i += 1) {
+    const particle = document.createElement("span");
+    particle.className = "scene-particle";
+    const size = 4 + Math.random() * 8;
+    particle.style.left = `${Math.random() * 100}%`;
+    particle.style.width = `${size}px`;
+    particle.style.height = state.scene === "rainy" ? `${size * 2.6}px` : `${size}px`;
+    particle.style.animationDuration = `${7 + Math.random() * 9}s`;
+    particle.style.animationDelay = `${-Math.random() * 14}s`;
+    particle.style.setProperty("--drift", `${(Math.random() - 0.5) * 130}px`);
+    container.append(particle);
+  }
+}
+function applyScene(scene, announce = true) {
+  state.scene = sceneMessages[scene] ? scene : "rainy";
+  $("#lofiScene").dataset.scene = state.scene;
+  for (const button of document.querySelectorAll(".scene-theme")) {
+    button.classList.toggle("active", button.dataset.scene === state.scene);
+  }
+  if (announce) $("#sceneMessage").textContent = sceneMessages[state.scene];
+  buildSceneParticles();
+  saveState();
+}
+for (const button of document.querySelectorAll(".scene-theme")) {
+  button.addEventListener("click", () => applyScene(button.dataset.scene));
+}
+$("#sceneWindow").addEventListener("click", () => {
+  const order = ["rainy", "sakura", "sunset", "forest"];
+  applyScene(order[(order.indexOf(state.scene) + 1) % order.length]);
+});
+$("#sceneLamp").addEventListener("click", () => {
+  const scene = $("#lofiScene");
+  scene.classList.toggle("lamp-off");
+  $("#sceneMessage").textContent = scene.classList.contains("lamp-off")
+    ? "Lamp off. Just you, the window and the next topic."
+    : "Lamp on. Cozy mode restored.";
+});
+
+let audioContext = null;
+let masterGain = null;
+let rainSource = null;
+let rainGain = null;
+let musicTimer = null;
+let chordIndex = 0;
+let musicPlaying = false;
+function ensureAudio() {
+  if (!audioContext) {
+    const AudioEngine = window.AudioContext || window.webkitAudioContext;
+    if (!AudioEngine) throw new Error("Web Audio is not supported in this browser.");
+    audioContext = new AudioEngine();
+    masterGain = audioContext.createGain();
+    masterGain.gain.value = Number($("#ambientVolume").value) / 100 * 0.55;
+    const compressor = audioContext.createDynamicsCompressor();
+    masterGain.connect(compressor).connect(audioContext.destination);
+  }
+  return audioContext.resume();
+}
+function noiseBuffer(seconds = 2) {
+  const buffer = audioContext.createBuffer(1, audioContext.sampleRate * seconds, audioContext.sampleRate);
+  const data = buffer.getChannelData(0);
+  let last = 0;
+  for (let i = 0; i < data.length; i += 1) {
+    const white = Math.random() * 2 - 1;
+    last = (last + 0.025 * white) / 1.025;
+    data[i] = last * 3.2;
+  }
+  return buffer;
+}
+async function toggleRain() {
+  try {
+    await ensureAudio();
+    if (rainSource) {
+      rainGain.gain.linearRampToValueAtTime(0, audioContext.currentTime + 0.6);
+      const source = rainSource;
+      setTimeout(() => { try { source.stop(); } catch { /* already stopped */ } }, 700);
+      rainSource = null;
+      $("#rainToggle").textContent = "Rain sound";
+      $("#sceneMessage").textContent = "Rain sound off. The room is quiet again.";
+      return;
+    }
+    rainSource = audioContext.createBufferSource();
+    rainSource.buffer = noiseBuffer(3);
+    rainSource.loop = true;
+    const filter = audioContext.createBiquadFilter();
+    filter.type = "lowpass";
+    filter.frequency.value = 1150;
+    rainGain = audioContext.createGain();
+    rainGain.gain.value = 0;
+    rainGain.gain.linearRampToValueAtTime(0.32, audioContext.currentTime + 1.2);
+    rainSource.connect(filter).connect(rainGain).connect(masterGain);
+    rainSource.start();
+    $("#rainToggle").textContent = "Stop rain";
+    $("#sceneMessage").textContent = "Soft rain on. Perfect revision weather.";
+  } catch {
+    alert("Ambient sound is not available in this browser.");
+  }
+}
+function playTone(frequency, start, duration, volume, type = "sine") {
+  const oscillator = audioContext.createOscillator();
+  const gain = audioContext.createGain();
+  const filter = audioContext.createBiquadFilter();
+  oscillator.type = type;
+  oscillator.frequency.value = frequency;
+  filter.type = "lowpass";
+  filter.frequency.value = 1500;
+  gain.gain.setValueAtTime(0, start);
+  gain.gain.linearRampToValueAtTime(volume, start + 0.35);
+  gain.gain.exponentialRampToValueAtTime(0.0001, start + duration);
+  oscillator.connect(filter).connect(gain).connect(masterGain);
+  oscillator.start(start);
+  oscillator.stop(start + duration + 0.1);
+}
+function playHat(start, volume = 0.025) {
+  const source = audioContext.createBufferSource();
+  source.buffer = noiseBuffer(0.12);
+  const filter = audioContext.createBiquadFilter();
+  filter.type = "highpass";
+  filter.frequency.value = 5200;
+  const gain = audioContext.createGain();
+  gain.gain.setValueAtTime(volume, start);
+  gain.gain.exponentialRampToValueAtTime(0.0001, start + 0.09);
+  source.connect(filter).connect(gain).connect(masterGain);
+  source.start(start);
+}
+function playChord() {
+  if (!musicPlaying || !audioContext) return;
+  const chords = [
+    [130.81, 261.63, 329.63, 392.00, 493.88], // Cmaj7
+    [110.00, 220.00, 261.63, 329.63, 392.00], // Am7
+    [87.31, 174.61, 220.00, 261.63, 329.63],  // Fmaj7
+    [98.00, 196.00, 246.94, 293.66, 349.23]   // G7 colour
+  ];
+  const chord = chords[chordIndex % chords.length];
+  chordIndex += 1;
+  const now = audioContext.currentTime + 0.05;
+  playTone(chord[0], now, 4.4, 0.11, "triangle");
+  chord.slice(1).forEach((frequency, index) => {
+    playTone(frequency, now + index * 0.16, 4.1, 0.045, index % 2 ? "sine" : "triangle");
+  });
+  for (let beat = 0; beat < 8; beat += 1) {
+    playHat(now + beat * 0.5, beat % 2 ? 0.014 : 0.026);
+    if (beat === 0 || beat === 4) playTone(64, now + beat * 0.5, 0.28, 0.08, "sine");
+  }
+}
+async function toggleMusic() {
+  try {
+    await ensureAudio();
+    musicPlaying = !musicPlaying;
+    $("#lofiScene").classList.toggle("playing", musicPlaying);
+    $("#musicToggle").textContent = musicPlaying ? "Pause lo-fi" : "Play lo-fi";
+    if (musicPlaying) {
+      playChord();
+      musicTimer = setInterval(playChord, 4000);
+      $("#sceneMessage").textContent = "Lo-fi playing. Pick one topic and stay with it.";
+    } else {
+      clearInterval(musicTimer);
+      musicTimer = null;
+      $("#sceneMessage").textContent = "Music paused. Silence can be productive too.";
+    }
+  } catch {
+    alert("Lo-fi audio is not available in this browser.");
+  }
+}
+$("#musicToggle").addEventListener("click", toggleMusic);
+$("#sceneVinyl").addEventListener("click", toggleMusic);
+$("#rainToggle").addEventListener("click", toggleRain);
+$("#ambientVolume").addEventListener("input", (event) => {
+  if (masterGain) masterGain.gain.value = Number(event.target.value) / 100 * 0.55;
+});
+$("#sceneCat").addEventListener("click", async () => {
+  $("#sceneMessage").textContent = "Meow. The cat believes in your JEE rank.";
+  try {
+    await ensureAudio();
+    const now = audioContext.currentTime;
+    const oscillator = audioContext.createOscillator();
+    const gain = audioContext.createGain();
+    oscillator.type = "sine";
+    oscillator.frequency.setValueAtTime(620, now);
+    oscillator.frequency.exponentialRampToValueAtTime(920, now + 0.14);
+    oscillator.frequency.exponentialRampToValueAtTime(520, now + 0.34);
+    gain.gain.setValueAtTime(0.0001, now);
+    gain.gain.exponentialRampToValueAtTime(0.08, now + 0.05);
+    gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.38);
+    oscillator.connect(gain).connect(masterGain);
+    oscillator.start(now);
+    oscillator.stop(now + 0.42);
+  } catch { /* The message still works without audio. */ }
+});
+$("#focusModeButton").addEventListener("click", async () => {
+  const panel = $("#focusRoom");
+  try {
+    if (document.fullscreenElement) await document.exitFullscreen();
+    else if (panel.requestFullscreen) await panel.requestFullscreen();
+    else panel.scrollIntoView({ behavior: "smooth" });
+  } catch {
+    panel.scrollIntoView({ behavior: "smooth" });
+  }
+});
+applyScene(state.scene, false);
+paintTimer();
