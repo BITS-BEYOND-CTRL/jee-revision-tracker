@@ -3,21 +3,38 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="A private JEE revision tracker with spaced revision, today's focus, a study timer, weak areas and mock-test trends.">
+  <meta name="description" content="A complete, private JEE Main revision tracker covering all 54 syllabus units, spaced revision, study sessions, errors and mock-test analysis.">
+  <meta name="referrer" content="no-referrer">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'self'; manifest-src 'self'; worker-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'">
+  <meta name="theme-color" content="#3157d5">
   <title>JEE Revision Tracker</title>
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="icon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="styles.css">
 </head>
 <body>
+  <div id="lockScreen" class="lock-screen" hidden>
+    <form id="unlockForm" class="lock-card card">
+      <p class="eyebrow">Private tracker</p>
+      <h2>Enter your PIN</h2>
+      <p class="muted">Your study data stays in this browser. The PIN stops casual access on this device.</p>
+      <label>PIN <input id="unlockPin" type="password" inputmode="numeric" autocomplete="current-password" minlength="4" maxlength="8" required></label>
+      <button class="button primary" type="submit">Unlock tracker</button>
+      <p id="unlockError" class="error-text" role="alert"></p>
+    </form>
+  </div>
+
   <header class="hero">
     <div class="wrap hero-grid">
       <div>
-        <p class="eyebrow">JEE Main 2027 · Session 1</p>
+        <p class="eyebrow">JEE Main 2027 · Session 1 · Complete syllabus</p>
         <h1>JEE Revision Tracker</h1>
-        <p class="lede">Track Physics, Chemistry and Maths topics, spot weak areas, record mock scores and keep revision moving — all saved privately in your browser.</p>
+        <p class="lede">All 54 official JEE Main Paper 1 units — 20 Physics, 20 Chemistry and 14 Maths — with spaced revision, a daily plan, error tracking, mock analysis and private browser-only storage.</p>
         <div class="hero-actions">
-          <a class="button primary" href="#topics">Start revising</a>
-          <a class="button ghost" href="#mocks">Add a mock score</a>
+          <a class="button primary" href="#today">See today's plan</a>
+          <a class="button ghost" href="#topics">Open full syllabus</a>
           <button class="button ghost" id="themeToggle" type="button">Dark mode</button>
+          <button class="button ghost" id="lockButton" type="button" hidden>Lock</button>
         </div>
       </div>
       <aside class="countdown card" aria-label="Important JEE dates">
@@ -28,29 +45,35 @@
           <li><span>Admit card</span><strong>13 Jan 2027</strong></li>
           <li><span>Exam window starts</span><strong>20 Jan 2027</strong></li>
         </ul>
-        <p class="fine-print">Your exact exam date and shift will be on your admit card.</p>
+        <p class="fine-print">Your exact exam date and shift will be on your admit card. Always check NTA for syllabus changes.</p>
       </aside>
     </div>
   </header>
 
   <main class="wrap">
     <section class="stats" aria-label="Revision summary">
+      <article class="stat card"><span id="readinessScore">0%</span><small>readiness score</small></article>
       <article class="stat card"><span id="overallProgress">0%</span><small>topics revised</small></article>
-      <article class="stat card"><span id="completedCount">0/0</span><small>topics complete</small></article>
+      <article class="stat card"><span id="completedCount">0/54</span><small>syllabus topics complete</small></article>
       <article class="stat card"><span id="weakCount">0</span><small>weak areas</small></article>
       <article class="stat card"><span id="mockAverage">—</span><small>average mock score</small></article>
       <article class="stat card"><span id="dueCount">0</span><small>revisions due today</small></article>
       <article class="stat card"><span id="studyToday">0m</span><small>studied today</small></article>
+      <article class="stat card"><span id="pyqCount">0</span><small>PYQs practised</small></article>
+      <article class="stat card"><span id="openErrors">0</span><small>open mistakes to fix</small></article>
     </section>
 
-    <section class="two-column">
+    <section class="two-column" id="today">
       <article class="panel">
         <p class="eyebrow">Today</p>
         <h2>Your focus list</h2>
-        <p class="muted">Due revisions first, then weak and unfinished topics. Work through these before starting anything new.</p>
+        <p class="muted" id="dailyPlanText">Due revisions first, then weak and unfinished topics.</p>
         <ol id="focusList" class="focus-list"></ol>
         <p id="emptyFocus" class="empty" hidden>Nothing is due. Pick a new topic below or take a well-earned break.</p>
         <div class="subject-progress" id="subjectProgress" aria-label="Progress by subject"></div>
+        <h3 class="subsection-title">Next 7 days</h3>
+        <ul id="upcomingList" class="compact-list"></ul>
+        <p id="emptyUpcoming" class="empty" hidden>No spaced revisions are scheduled in the next 7 days yet.</p>
       </article>
 
       <article class="panel">
@@ -68,24 +91,37 @@
           <button class="button" id="timerReset" type="button">Reset</button>
         </div>
         <p class="muted" id="timerSummary">No study sessions saved yet.</p>
+        <div class="data-box">
+          <h3>Exam target</h3>
+          <label>Target mock score /300
+            <input id="targetScore" type="number" min="0" max="300" step="1">
+          </label>
+          <p class="muted" id="targetSummary"></p>
+        </div>
       </article>
     </section>
 
     <section class="panel" id="topics">
       <div class="section-heading">
         <div>
-          <p class="eyebrow">Topic tracker</p>
-          <h2>Revision checklist</h2>
+          <p class="eyebrow">Complete JEE Main Paper 1 syllabus</p>
+          <h2>All 54 units</h2>
+          <p class="muted">Physics 20 · Chemistry 20 · Maths 14. Open a unit, tick theory/formulas/PYQs/test practice, then rate your confidence honestly.</p>
         </div>
         <div class="toolbar">
-          <label class="sr-only" for="searchInput">Search topics</label>
-          <input id="searchInput" type="search" placeholder="Search topics…">
+          <label class="sr-only" for="searchInput">Search topics and subtopics</label>
+          <input id="searchInput" type="search" placeholder="Search topic or subtopic…">
           <label class="sr-only" for="subjectFilter">Filter by subject</label>
           <select id="subjectFilter">
-            <option value="All">All subjects</option>
-            <option>Physics</option>
-            <option>Chemistry</option>
-            <option>Maths</option>
+            <option value="All">All subjects</option><option>Physics</option><option>Chemistry</option><option>Maths</option>
+          </select>
+          <label class="sr-only" for="groupFilter">Filter by syllabus group</label>
+          <select id="groupFilter">
+            <option value="All">All groups</option>
+            <option>Class 11</option><option>Class 12</option><option>Physical Chemistry</option>
+            <option>Inorganic Chemistry</option><option>Organic Chemistry</option><option>Practical</option>
+            <option>Algebra</option><option>Calculus</option><option>Geometry</option>
+            <option>Statistics &amp; Trigonometry</option><option>Custom</option>
           </select>
           <label class="sr-only" for="statusFilter">Filter by status</label>
           <select id="statusFilter">
@@ -94,26 +130,29 @@
             <option value="in-progress">In progress</option>
             <option value="revised">Revised</option>
             <option value="weak">Weak areas</option>
+            <option value="due">Due today</option>
+          </select>
+          <label class="sr-only" for="sortSelect">Sort topics</label>
+          <select id="sortSelect">
+            <option value="syllabus">Syllabus order</option>
+            <option value="priority">Suggested priority</option>
+            <option value="due">Due date</option>
+            <option value="confidence">Lowest confidence</option>
+            <option value="name">Name A–Z</option>
           </select>
         </div>
       </div>
-
       <div class="progress-track" aria-hidden="true"><span id="progressBar"></span></div>
+      <p class="muted" id="topicCountText"></p>
       <div id="topicList" class="topic-grid"></div>
       <p id="emptyTopics" class="empty" hidden>No topics match those filters.</p>
 
       <form id="topicForm" class="inline-form">
         <h3>Add your own topic</h3>
         <label>Subject
-          <select id="newTopicSubject" required>
-            <option>Physics</option>
-            <option>Chemistry</option>
-            <option>Maths</option>
-          </select>
+          <select id="newTopicSubject" required><option>Physics</option><option>Chemistry</option><option>Maths</option></select>
         </label>
-        <label>Topic
-          <input id="newTopicName" required maxlength="80" placeholder="e.g. Rotational mechanics">
-        </label>
+        <label>Topic <input id="newTopicName" required maxlength="100" placeholder="e.g. My coaching test topic"></label>
         <button class="button primary" type="submit">Add topic</button>
       </form>
     </section>
@@ -121,17 +160,18 @@
     <section class="two-column">
       <article class="panel" id="mocks">
         <p class="eyebrow">Mock tests</p>
-        <h2>Scores</h2>
+        <h2>Scores &amp; analysis</h2>
         <form id="mockForm" class="stack-form">
           <label>Date <input id="mockDate" type="date" required></label>
           <div class="score-grid">
-            <label>Physics /100 <input id="physicsScore" type="number" min="0" max="100" required></label>
-            <label>Chemistry /100 <input id="chemistryScore" type="number" min="0" max="100" required></label>
-            <label>Maths /100 <input id="mathsScore" type="number" min="0" max="100" required></label>
+            <label>Physics /100 <input id="physicsScore" type="number" min="-25" max="100" required></label>
+            <label>Chemistry /100 <input id="chemistryScore" type="number" min="-25" max="100" required></label>
+            <label>Maths /100 <input id="mathsScore" type="number" min="-25" max="100" required></label>
           </div>
-          <label>Notes <input id="mockNotes" maxlength="120" placeholder="What went wrong? What improved?"></label>
+          <label>Notes <input id="mockNotes" maxlength="160" placeholder="Biggest mistake? What improved?"></label>
           <button class="button primary" type="submit">Save mock score</button>
         </form>
+        <div id="mockAnalysis" class="analysis-grid"></div>
         <div id="mockTrend" class="mock-trend" aria-label="Mock score trend"></div>
         <div id="mockList" class="mock-list"></div>
         <p id="emptyMocks" class="empty">No mock scores yet. Add your first one above.</p>
@@ -140,36 +180,88 @@
       <article class="panel">
         <p class="eyebrow">Focus next</p>
         <h2>Weak areas</h2>
-        <p class="muted">Topics you mark as weak, plus revised topics with low confidence, appear here automatically.</p>
+        <p class="muted">Topics marked weak, plus revised topics with confidence 1–2, appear here automatically.</p>
         <ul id="weakList" class="weak-list"></ul>
         <p id="emptyWeak" class="empty">Nothing flagged yet. Mark a topic as weak and it will show up here.</p>
 
         <div class="data-box">
-          <h3>Your data</h3>
-          <p>Everything is stored only in this browser using local storage. Export a backup before clearing browser data.</p>
-          <div class="button-row">
-            <button id="exportButton" class="button" type="button">Export backup</button>
-            <label class="button file-button">Import backup
-              <input id="importInput" type="file" accept="application/json">
-            </label>
-            <button id="resetButton" class="button danger" type="button">Reset tracker</button>
-          </div>
+          <h3>Mistake log</h3>
+          <form id="errorForm" class="stack-form">
+            <div class="score-grid error-grid">
+              <label>Subject
+                <select id="errorSubject"><option>Physics</option><option>Chemistry</option><option>Maths</option></select>
+              </label>
+              <label>Type
+                <select id="errorType">
+                  <option>Concept gap</option><option>Formula recall</option><option>Calculation</option>
+                  <option>Reading mistake</option><option>Time pressure</option><option>Guesswork</option>
+                </select>
+              </label>
+            </div>
+            <label>What went wrong? <input id="errorText" maxlength="180" required placeholder="e.g. Forgot sign in lens formula"></label>
+            <button class="button primary" type="submit">Add mistake</button>
+          </form>
+          <ul id="errorList" class="compact-list error-list"></ul>
+          <p id="emptyErrors" class="empty">No mistakes logged yet. Add every repeated error here.</p>
         </div>
       </article>
+    </section>
+
+    <section class="panel" id="security">
+      <p class="eyebrow">Privacy &amp; security</p>
+      <h2>Your data stays on this device</h2>
+      <div class="security-grid">
+        <div>
+          <h3>Built-in protection</h3>
+          <ul class="compact-list">
+            <li>HTTPS through GitHub Pages</li>
+            <li>No account, backend, ads, analytics or trackers</li>
+            <li>No external scripts, fonts or images</li>
+            <li>Content Security Policy blocks unexpected code and connections</li>
+            <li>Imported backups are size-checked, validated and checksum-verified</li>
+            <li>Works offline after the first visit</li>
+          </ul>
+          <p class="muted">Important: browser storage is private to this browser profile, but it is not encrypted at rest. Use an encrypted backup for files you move or store elsewhere, and set a PIN to stop casual access on this device.</p>
+        </div>
+        <div>
+          <h3>Backup &amp; lock</h3>
+          <div class="button-row">
+            <button id="exportButton" class="button" type="button">Export verified backup</button>
+            <button id="encryptedExportButton" class="button" type="button">Export encrypted backup</button>
+            <label class="button file-button">Import backup
+              <input id="importInput" type="file" accept="application/json,.json">
+            </label>
+            <button id="restoreButton" class="button" type="button">Restore safety snapshot</button>
+            <button id="pinButton" class="button" type="button">Set PIN lock</button>
+            <button id="printButton" class="button" type="button">Print revision sheet</button>
+            <button id="resetButton" class="button danger" type="button">Reset tracker</button>
+          </div>
+          <p class="muted" id="securityStatus">A safety snapshot is saved automatically before import or reset.</p>
+        </div>
+      </div>
     </section>
   </main>
 
   <footer class="wrap footer">
-    <p>Built as a focused study companion. Small, consistent revision beats last-minute panic.</p>
+    <p>Complete syllabus. Honest confidence. Daily revision. Small, consistent work beats last-minute panic.</p>
   </footer>
 
   <template id="topicTemplate">
     <article class="topic card">
       <div class="topic-top">
         <span class="subject-badge"></span>
-        <button class="icon-button delete-topic" type="button" aria-label="Delete topic">×</button>
+        <span class="priority-badge"></span>
+        <button class="icon-button delete-topic" type="button" aria-label="Delete custom topic">×</button>
       </div>
+      <p class="unit-label"></p>
       <h3 class="topic-name"></h3>
+      <p class="subtopics"></p>
+      <div class="check-grid" aria-label="Completion checklist">
+        <label><input type="checkbox" class="check-theory"> Theory</label>
+        <label><input type="checkbox" class="check-formulas"> Formulas / facts</label>
+        <label><input type="checkbox" class="check-pyqs"> PYQs</label>
+        <label><input type="checkbox" class="check-test"> Test practice</label>
+      </div>
       <label>Status
         <select class="topic-status">
           <option value="not-started">Not started</option>
@@ -180,6 +272,12 @@
       </label>
       <label>Confidence <span class="confidence-value"></span>
         <input class="topic-confidence" type="range" min="1" max="5" step="1">
+      </label>
+      <label>PYQs practised
+        <input class="topic-pyqs" type="number" min="0" max="10000" step="1">
+      </label>
+      <label>Notes
+        <textarea class="topic-notes" maxlength="500" rows="2" placeholder="Formulas, traps, mistakes to remember…"></textarea>
       </label>
       <div class="topic-meta">
         <span class="revision-count"></span>

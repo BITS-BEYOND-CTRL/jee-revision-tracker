@@ -1,45 +1,57 @@
 # JEE Revision Tracker
 
-A lightweight, private revision tracker for JEE Main preparation. It helps you track Physics, Chemistry and Maths topics, confidence levels, weak areas and mock-test scores.
+A complete, private revision tracker for JEE Main Paper 1 (B.E./B.Tech.), live at
+https://bits-beyond-ctrl.github.io/jee-revision-tracker/
+
+It covers all **54 syllabus units**:
+
+- Physics: 20 units, including Experimental Skills
+- Chemistry: 20 units across Physical, Inorganic, Organic and Practical Chemistry
+- Mathematics: 14 units
 
 ## Features
 
-- Starter checklist covering major JEE Physics, Chemistry and Maths areas
-- Topic status: not started, in progress, revised or weak area
-- Confidence rating from 1 to 5 for every topic
-- Revision count and last-revised date
-- Search and filters by subject and status
-- Automatic weak-area list
-- Today's focus list, prioritising due revisions, weak areas and unfinished topics
-- Spaced-revision due dates based on confidence (1–14 days)
-- Subject-wise progress bars for Physics, Chemistry and Maths
-- 25, 50 and 90-minute study timer with daily totals and study streak
-- Mock-test score history, latest-score change, best score and trend chart
-- Light and dark mode
-- Countdown to the JEE Main 2027 Session 1 exam window
-- JSON backup export and import
-- No account, backend or tracking — data stays in your browser's local storage
+- Complete unit-wise syllabus with subtopic summaries and suggested priority
+- Theory, formulas/facts, PYQ and test-practice checklist for every unit
+- Topic status, confidence, notes, PYQ count and revision history
+- Spaced-revision due dates based on confidence
+- Today's focus list, daily pace estimate and next-7-days revision schedule
+- Readiness score and subject-wise progress
+- 25, 50 and 90-minute study timer with daily totals and streak
+- Mock scores, subject averages, strongest/weakest subject, target gap and trend chart
+- Mistake log by subject and error type
+- Search, subject/group/status filters and multiple sort options
+- Custom topics
+- Light/dark mode, printable revision sheet and offline support after first visit
+- Optional PIN lock for casual-access protection
+- Checksum-verified backups and password-encrypted AES-GCM backups
+- Safety snapshot before import or reset
+
+## Privacy and security
+
+There is no account, backend, analytics, advertising or third-party resource.
+Progress stays in the browser's local storage and is not uploaded by the app.
+See [SECURITY.md](SECURITY.md) for the exact protections and limitations,
+including the fact that browser local storage is not encrypted at rest.
 
 ## Run locally
 
-Open `index.html` in a browser, or serve the folder with any static file server:
+Serve the folder with any static file server:
 
 ```bash
 python3 -m http.server 8000
 ```
 
-Then visit `http://localhost:8000`.
+Then visit `http://localhost:8000`. Opening `index.html` directly also works
+for the main tracker, while offline/PWA features require HTTPS or localhost.
 
 ## Tech
 
 - HTML
 - CSS
 - Vanilla JavaScript
-- Browser local storage
-
-## Privacy
-
-Your topics, confidence ratings, mock scores and study sessions are stored only in your own browser. Export a JSON backup before clearing browser data or switching devices.
+- Browser local storage and Web Crypto
+- Service worker for offline use
 
 ## Licence
 
