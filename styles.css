@@ -499,6 +499,6 @@ body, .card, .panel, input, select, textarea, .button {
 @media(max-width:700px){.room-cat,.cat{right:12%!important;margin-right:18px!important}}
 
 /* rain removed 2026-12-24 */
-.rain,.rain-layer,.room-rain,[class*='rain']{display:none!important;animation:none!important}
+.scene-rain{display:none!important}
 
 .scene-rain,.scene-rainy .scene-particles{display:none!important}.cat-tail{display:none!important}
