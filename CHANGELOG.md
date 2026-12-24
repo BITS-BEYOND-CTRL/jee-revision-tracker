@@ -90,3 +90,6 @@ Semantic Versioning.
 
 ## 2026-12-24 polish
 - Accessibility focus states, reduced-motion scroll safety, full-project audit.
+
+## 2026-12-24 upgrade pass
+- Reviewed, polished and kept in sync with portfolio (9 projects).
