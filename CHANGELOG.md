@@ -87,3 +87,6 @@ Semantic Versioning.
 | 1.1.0 | `feat(planning): add focus scheduling, timer and mock analytics` |
 | 1.0.0 | `feat(app): launch JEE Revision Tracker` |
 | Initial | `chore(repo): initialise project repository` |
+
+## 2026-12-24 polish
+- Accessibility focus states, reduced-motion scroll safety, full-project audit.

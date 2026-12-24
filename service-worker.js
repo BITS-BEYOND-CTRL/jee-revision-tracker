@@ -1,5 +1,5 @@
 "use strict";
-const CACHE_NAME = "jee-revision-tracker-v8";
+const CACHE_NAME = "jee-revision-tracker-v9";
 const APP_FILES = ["./", "./index.html", "./styles.css", "./app.js", "./manifest.webmanifest", "./icon.svg"];
 
 self.addEventListener("install", (event) => {
