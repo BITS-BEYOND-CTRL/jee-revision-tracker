@@ -502,3 +502,5 @@ body, .card, .panel, input, select, textarea, .button {
 .scene-rain{display:none!important}
 
 .scene-rain,.scene-rainy .scene-particles{display:none!important}.cat-tail{display:none!important}
+
+.scene-moon{animation:none!important;filter:none!important}.scene-coffee i,.scene-coffee span{animation:none!important;opacity:0!important}
