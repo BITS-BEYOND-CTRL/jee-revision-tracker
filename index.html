@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="A simple, private JEE revision tracker for topics, confidence, weak areas and mock-test scores.">
+  <meta name="description" content="A private JEE revision tracker with spaced revision, today's focus, a study timer, weak areas and mock-test trends.">
   <title>JEE Revision Tracker</title>
   <link rel="stylesheet" href="styles.css">
 </head>
@@ -17,6 +17,7 @@
         <div class="hero-actions">
           <a class="button primary" href="#topics">Start revising</a>
           <a class="button ghost" href="#mocks">Add a mock score</a>
+          <button class="button ghost" id="themeToggle" type="button">Dark mode</button>
         </div>
       </div>
       <aside class="countdown card" aria-label="Important JEE dates">
@@ -38,6 +39,36 @@
       <article class="stat card"><span id="completedCount">0/0</span><small>topics complete</small></article>
       <article class="stat card"><span id="weakCount">0</span><small>weak areas</small></article>
       <article class="stat card"><span id="mockAverage">—</span><small>average mock score</small></article>
+      <article class="stat card"><span id="dueCount">0</span><small>revisions due today</small></article>
+      <article class="stat card"><span id="studyToday">0m</span><small>studied today</small></article>
+    </section>
+
+    <section class="two-column">
+      <article class="panel">
+        <p class="eyebrow">Today</p>
+        <h2>Your focus list</h2>
+        <p class="muted">Due revisions first, then weak and unfinished topics. Work through these before starting anything new.</p>
+        <ol id="focusList" class="focus-list"></ol>
+        <p id="emptyFocus" class="empty" hidden>Nothing is due. Pick a new topic below or take a well-earned break.</p>
+        <div class="subject-progress" id="subjectProgress" aria-label="Progress by subject"></div>
+      </article>
+
+      <article class="panel">
+        <p class="eyebrow">Study timer</p>
+        <h2>Focus session</h2>
+        <p class="timer-display" id="timerDisplay">25:00</p>
+        <div class="button-row timer-presets" role="group" aria-label="Timer length">
+          <button class="button preset active" type="button" data-minutes="25">25 min</button>
+          <button class="button preset" type="button" data-minutes="50">50 min</button>
+          <button class="button preset" type="button" data-minutes="90">90 min</button>
+        </div>
+        <div class="button-row">
+          <button class="button primary" id="timerStart" type="button">Start</button>
+          <button class="button" id="timerSave" type="button">Save session</button>
+          <button class="button" id="timerReset" type="button">Reset</button>
+        </div>
+        <p class="muted" id="timerSummary">No study sessions saved yet.</p>
+      </article>
     </section>
 
     <section class="panel" id="topics">
@@ -101,6 +132,7 @@
           <label>Notes <input id="mockNotes" maxlength="120" placeholder="What went wrong? What improved?"></label>
           <button class="button primary" type="submit">Save mock score</button>
         </form>
+        <div id="mockTrend" class="mock-trend" aria-label="Mock score trend"></div>
         <div id="mockList" class="mock-list"></div>
         <p id="emptyMocks" class="empty">No mock scores yet. Add your first one above.</p>
       </article>
@@ -152,6 +184,7 @@
       <div class="topic-meta">
         <span class="revision-count"></span>
         <span class="last-revised"></span>
+        <span class="next-revision"></span>
       </div>
       <button class="button revise-button" type="button">Mark revised today</button>
     </article>

@@ -10,7 +10,12 @@ A lightweight, private revision tracker for JEE Main preparation. It helps you t
 - Revision count and last-revised date
 - Search and filters by subject and status
 - Automatic weak-area list
-- Mock-test score history with subject-wise marks and notes
+- Today's focus list, prioritising due revisions, weak areas and unfinished topics
+- Spaced-revision due dates based on confidence (1–14 days)
+- Subject-wise progress bars for Physics, Chemistry and Maths
+- 25, 50 and 90-minute study timer with daily totals and study streak
+- Mock-test score history, latest-score change, best score and trend chart
+- Light and dark mode
 - Countdown to the JEE Main 2027 Session 1 exam window
 - JSON backup export and import
 - No account, backend or tracking — data stays in your browser's local storage
@@ -34,7 +39,7 @@ Then visit `http://localhost:8000`.
 
 ## Privacy
 
-Your topics, confidence ratings and mock scores are stored only in your own browser. Export a JSON backup before clearing browser data or switching devices.
+Your topics, confidence ratings, mock scores and study sessions are stored only in your own browser. Export a JSON backup before clearing browser data or switching devices.
 
 ## Licence
 

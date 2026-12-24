@@ -61,14 +61,20 @@ function defaultState() {
       revisions: 0,
       lastRevised: null
     })),
-    mocks: []
+    mocks: [],
+    sessions: [],
+    theme: "light"
   };
 }
 
 function loadState() {
   try {
     const saved = JSON.parse(localStorage.getItem(STORAGE_KEY));
-    if (saved && Array.isArray(saved.topics) && Array.isArray(saved.mocks)) return saved;
+    if (saved && Array.isArray(saved.topics) && Array.isArray(saved.mocks)) {
+      if (!Array.isArray(saved.sessions)) saved.sessions = [];
+      if (!saved.theme) saved.theme = "light";
+      return saved;
+    }
   } catch {
     // Fall through to a fresh tracker if saved data is damaged.
   }
@@ -93,6 +99,48 @@ function todayKey() {
   return local.toISOString().slice(0, 10);
 }
 
+const REVISION_INTERVALS = { 1: 1, 2: 2, 3: 4, 4: 7, 5: 14 };
+
+function nextRevisionDate(topic) {
+  if (!topic.lastRevised) return null;
+  const date = new Date(`${topic.lastRevised}T00:00:00`);
+  date.setDate(date.getDate() + (REVISION_INTERVALS[topic.confidence] || 4));
+  const local = new Date(date.getTime() - date.getTimezoneOffset() * 60000);
+  return local.toISOString().slice(0, 10);
+}
+
+function isDue(topic) {
+  const due = nextRevisionDate(topic);
+  return Boolean(due && due <= todayKey());
+}
+
+function minutesLabel(minutes) {
+  if (minutes < 60) return `${minutes}m`;
+  const hours = Math.floor(minutes / 60);
+  const rest = minutes % 60;
+  return rest ? `${hours}h ${rest}m` : `${hours}h`;
+}
+
+function studyMinutesOn(dateKey) {
+  return state.sessions
+    .filter((session) => session.date === dateKey)
+    .reduce((sum, session) => sum + session.minutes, 0);
+}
+
+function studyStreak() {
+  const dates = new Set(state.sessions.map((session) => session.date));
+  const cursor = new Date(`${todayKey()}T00:00:00`);
+  if (!dates.has(todayKey())) cursor.setDate(cursor.getDate() - 1);
+  let streak = 0;
+  while (true) {
+    const local = new Date(cursor.getTime() - cursor.getTimezoneOffset() * 60000);
+    if (!dates.has(local.toISOString().slice(0, 10))) break;
+    streak += 1;
+    cursor.setDate(cursor.getDate() - 1);
+  }
+  return streak;
+}
+
 function isWeak(topic) {
   return topic.status === "weak" || (topic.status === "revised" && topic.confidence <= 2);
 }
@@ -109,6 +157,8 @@ function renderStats() {
   $("#overallProgress").textContent = `${percent}%`;
   $("#completedCount").textContent = `${complete}/${total}`;
   $("#weakCount").textContent = state.topics.filter(isWeak).length;
+  $("#dueCount").textContent = state.topics.filter(isDue).length;
+  $("#studyToday").textContent = minutesLabel(studyMinutesOn(todayKey()));
   $("#progressBar").style.width = `${percent}%`;
 
   if (!state.mocks.length) {
@@ -160,11 +210,18 @@ function renderTopics() {
       saveState();
       renderStats();
       renderWeakAreas();
+      renderFocus();
     });
 
     node.querySelector(".revision-count").textContent =
       `${topic.revisions} revision${topic.revisions === 1 ? "" : "s"}`;
-    node.querySelector(".last-revised").textContent = formatDate(topic.lastRevised);
+    node.querySelector(".last-revised").textContent = `Last: ${formatDate(topic.lastRevised)}`;
+    const nextRevision = node.querySelector(".next-revision");
+    const dueDate = nextRevisionDate(topic);
+    nextRevision.textContent = dueDate
+      ? `${isDue(topic) ? "Due now" : "Next revision"}: ${formatDate(dueDate)}`
+      : "Next revision: after your first revision";
+    nextRevision.classList.toggle("due", isDue(topic));
 
     node.querySelector(".revise-button").addEventListener("click", () => {
       topic.revisions += 1;
@@ -230,12 +287,89 @@ function renderWeakAreas() {
   }
 }
 
+function focusReason(topic) {
+  if (isDue(topic)) return `Revision due ${formatDate(nextRevisionDate(topic))} · confidence ${topic.confidence}/5`;
+  if (topic.status === "weak") return `Marked weak · confidence ${topic.confidence}/5`;
+  if (topic.status === "in-progress") return `Already started · confidence ${topic.confidence}/5`;
+  if (topic.status === "not-started") return "Not started yet";
+  return `Confidence ${topic.confidence}/5`;
+}
+
+function renderFocus() {
+  const priority = (topic) => {
+    if (isDue(topic)) return 0;
+    if (topic.status === "weak") return 1;
+    if (topic.status === "in-progress") return 2;
+    if (topic.status === "not-started") return 3;
+    return 4;
+  };
+  const focus = [...state.topics]
+    .filter((topic) => priority(topic) < 4)
+    .sort((a, b) => priority(a) - priority(b) || a.confidence - b.confidence || a.name.localeCompare(b.name))
+    .slice(0, 6);
+  const list = $("#focusList");
+  list.replaceChildren();
+  $("#emptyFocus").hidden = focus.length > 0;
+  for (const topic of focus) {
+    const item = document.createElement("li");
+    item.innerHTML = `<strong>${escapeHtml(topic.name)}</strong> · ${escapeHtml(topic.subject)}<span class="focus-reason">${escapeHtml(focusReason(topic))}</span>`;
+    list.append(item);
+  }
+
+  const subjects = ["Physics", "Chemistry", "Maths"];
+  $("#subjectProgress").innerHTML = subjects.map((subject) => {
+    const topics = state.topics.filter((topic) => topic.subject === subject);
+    const revised = topics.filter((topic) => topic.status === "revised").length;
+    const percent = topics.length ? Math.round((revised / topics.length) * 100) : 0;
+    return `<div class="subject-row"><span>${subject}</span><div class="progress-track"><span style="width:${percent}%"></span></div><span>${percent}%</span></div>`;
+  }).join("");
+}
+
+function renderMockTrend() {
+  const container = $("#mockTrend");
+  const mocks = [...state.mocks].sort((a, b) => a.date.localeCompare(b.date));
+  if (!mocks.length) {
+    container.innerHTML = "";
+    return;
+  }
+  const latest = mocks[mocks.length - 1];
+  const previous = mocks[mocks.length - 2];
+  const best = Math.max(...mocks.map((mock) => mock.total));
+  const change = previous
+    ? `Latest ${latest.total}/300 (${latest.total - previous.total >= 0 ? "+" : ""}${latest.total - previous.total} from your previous mock). Best so far: ${best}/300.`
+    : `First mock saved: ${latest.total}/300. Add another to see your trend.`;
+  const recent = mocks.slice(-8);
+  container.innerHTML = `<p class="trend-summary">${escapeHtml(change)}</p><div class="trend-bars">${recent.map((mock) => `
+    <div class="trend-bar-wrap" title="${formatDate(mock.date)}: ${mock.total}/300">
+      <span class="trend-value">${mock.total}</span>
+      <div class="trend-bar" style="height:${Math.max(8, Math.round((mock.total / 300) * 96))}px"></div>
+      <span class="trend-date">${new Intl.DateTimeFormat("en-IN", { day: "numeric", month: "short" }).format(new Date(`${mock.date}T00:00:00`))}</span>
+    </div>`).join("")}</div>`;
+}
+
+function renderTimerSummary() {
+  const total = state.sessions.reduce((sum, session) => sum + session.minutes, 0);
+  const streak = studyStreak();
+  $("#timerSummary").textContent = state.sessions.length
+    ? `${minutesLabel(studyMinutesOn(todayKey()))} today · ${minutesLabel(total)} total · ${streak}-day study streak`
+    : "No study sessions saved yet. Finish or save a session and it will count here.";
+}
+
+function applyTheme() {
+  document.documentElement.dataset.theme = state.theme === "dark" ? "dark" : "light";
+  $("#themeToggle").textContent = state.theme === "dark" ? "Light mode" : "Dark mode";
+}
+
 function render() {
   renderCountdown();
   renderStats();
   renderTopics();
   renderMocks();
+  renderMockTrend();
   renderWeakAreas();
+  renderFocus();
+  renderTimerSummary();
+  applyTheme();
 }
 
 for (const selector of ["#searchInput", "#subjectFilter", "#statusFilter"]) {
@@ -296,6 +430,8 @@ $("#importInput").addEventListener("change", async (event) => {
     if (!Array.isArray(imported.topics) || !Array.isArray(imported.mocks)) {
       throw new Error("Invalid backup");
     }
+    if (!Array.isArray(imported.sessions)) imported.sessions = [];
+    if (!imported.theme) imported.theme = state.theme || "light";
     state = imported;
     saveState();
     render();
@@ -308,11 +444,94 @@ $("#importInput").addEventListener("change", async (event) => {
 });
 
 $("#resetButton").addEventListener("click", () => {
-  if (!confirm("Reset all topics, confidence ratings and mock scores?")) return;
+  if (!confirm("Reset all topics, confidence ratings, mock scores and study sessions?")) return;
   state = defaultState();
   saveState();
   render();
 });
 
+$("#themeToggle").addEventListener("click", () => {
+  state.theme = state.theme === "dark" ? "light" : "dark";
+  saveState();
+  applyTheme();
+});
+
+let timerMinutes = 25;
+let timerRemaining = timerMinutes * 60;
+let timerInterval = null;
+let timerStartedAt = null;
+
+function paintTimer() {
+  const minutes = Math.floor(timerRemaining / 60);
+  const seconds = timerRemaining % 60;
+  $("#timerDisplay").textContent = `${String(minutes).padStart(2, "0")}:${String(seconds).padStart(2, "0")}`;
+  $("#timerStart").textContent = timerInterval ? "Pause" : (timerRemaining < timerMinutes * 60 ? "Resume" : "Start");
+}
+
+function stopTimer() {
+  if (timerInterval) clearInterval(timerInterval);
+  timerInterval = null;
+  timerStartedAt = null;
+}
+
+function saveStudySession(minutes) {
+  if (minutes < 1) {
+    alert("Study for at least a minute before saving the session.");
+    return false;
+  }
+  state.sessions.push({ id: makeId(), date: todayKey(), minutes });
+  saveState();
+  renderStats();
+  renderTimerSummary();
+  return true;
+}
+
+for (const button of document.querySelectorAll(".preset")) {
+  button.addEventListener("click", () => {
+    stopTimer();
+    timerMinutes = Number(button.dataset.minutes);
+    timerRemaining = timerMinutes * 60;
+    for (const preset of document.querySelectorAll(".preset")) preset.classList.toggle("active", preset === button);
+    paintTimer();
+  });
+}
+
+$("#timerStart").addEventListener("click", () => {
+  if (timerInterval) {
+    stopTimer();
+    paintTimer();
+    return;
+  }
+  timerStartedAt = Date.now();
+  const startingRemaining = timerRemaining;
+  timerInterval = setInterval(() => {
+    timerRemaining = Math.max(0, startingRemaining - Math.floor((Date.now() - timerStartedAt) / 1000));
+    paintTimer();
+    if (timerRemaining === 0) {
+      stopTimer();
+      saveStudySession(timerMinutes);
+      timerRemaining = timerMinutes * 60;
+      paintTimer();
+      alert("Session complete — saved to your study total. Take a short break.");
+    }
+  }, 250);
+  paintTimer();
+});
+
+$("#timerSave").addEventListener("click", () => {
+  const elapsedMinutes = Math.floor((timerMinutes * 60 - timerRemaining) / 60);
+  if (!saveStudySession(elapsedMinutes)) return;
+  stopTimer();
+  timerRemaining = timerMinutes * 60;
+  paintTimer();
+});
+
+$("#timerReset").addEventListener("click", () => {
+  stopTimer();
+  timerRemaining = timerMinutes * 60;
+  paintTimer();
+});
+
+paintTimer();
 saveState();
 render();
