@@ -72,3 +72,7 @@ for the main tracker, while offline/PWA features require HTTPS or localhost.
 ## Licence
 
 MIT
+
+## Changelog
+
+See [CHANGELOG.md](CHANGELOG.md) for the professional release history.
