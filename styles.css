@@ -497,3 +497,6 @@ body, .card, .panel, input, select, textarea, .button {
 @media(max-width:700px){.scene-message{bottom:3%!important;padding:8px 12px!important}.room-cat,.cat{transform:scale(.78)!important;transform-origin:bottom right}.room-lamp,.lamp{transform:scale(.82)!important;transform-origin:bottom right}*{backdrop-filter:none!important;-webkit-backdrop-filter:none!important}}
 
 @media(max-width:700px){.room-cat,.cat{right:12%!important;margin-right:18px!important}}
+
+/* rain removed 2026-12-24 */
+.rain,.rain-layer,.room-rain,[class*='rain']{display:none!important;animation:none!important}
