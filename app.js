@@ -148,6 +148,7 @@ function defaultState() {
     errors: [],
     targetScore: 220,
     theme: "light",
+    animations: true,
     pinSalt: "",
     pinHash: ""
   };
@@ -211,6 +212,7 @@ function sanitizeState(input) {
     topics, mocks, sessions, errors,
     targetScore: Math.round(clampNumber(input.targetScore, 0, 300, 220)),
     theme: input.theme === "dark" ? "dark" : "light",
+    animations: input.animations !== false,
     pinSalt: /^[A-Za-z0-9+/=]{8,128}$/.test(input.pinSalt || "") ? input.pinSalt : "",
     pinHash: /^[a-f0-9]{64}$/.test(input.pinHash || "") ? input.pinHash : ""
   };
@@ -380,8 +382,9 @@ function renderTopics() {
   const topics = filteredTopics();
   $("#emptyTopics").hidden = topics.length > 0;
   $("#topicCountText").textContent = `Showing ${topics.length} of ${state.topics.length} topics (${state.topics.filter((t) => t.official).length} official syllabus units).`;
-  for (const topic of topics) {
+  topics.forEach((topic, index) => {
     const node = template.content.firstElementChild.cloneNode(true);
+    node.style.animationDelay = `${Math.min(index, 18) * 35}ms`;
     node.dataset.subject = topic.subject;
     node.querySelector(".subject-badge").textContent = topic.subject;
     const priority = node.querySelector(".priority-badge");
@@ -441,14 +444,16 @@ function renderTopics() {
     nextRevision.textContent = dueDate ? `${isDue(topic) ? "Due now" : "Next revision"}: ${formatDate(dueDate)}` : "Next revision: after your first revision";
     nextRevision.classList.toggle("due", isDue(topic));
 
-    node.querySelector(".revise-button").addEventListener("click", () => {
+    node.querySelector(".revise-button").addEventListener("click", (event) => {
+      celebrate(event.currentTarget);
       topic.revisions += 1;
       topic.lastRevised = todayKey();
       if (topic.status !== "weak") topic.status = "revised";
       saveState(); render();
     });
     topicList.append(node);
-  }
+  });
+  observeReveals(topicList.querySelectorAll(".topic"));
 }
 function focusReason(topic) {
   if (isDue(topic)) return `Revision due ${formatDate(nextRevisionDate(topic))} · confidence ${topic.confidence}/5`;
@@ -466,8 +471,9 @@ function renderFocus() {
   const list = $("#focusList");
   list.replaceChildren();
   $("#emptyFocus").hidden = focus.length > 0;
-  for (const topic of focus) {
+  focus.forEach((topic, index) => {
     const item = document.createElement("li");
+    item.style.animationDelay = `${index * 70}ms`;
     const title = document.createElement("strong");
     title.textContent = topic.name;
     const reason = document.createElement("span");
@@ -475,7 +481,7 @@ function renderFocus() {
     reason.textContent = `${topic.subject} · ${focusReason(topic)}`;
     item.append(title, reason);
     list.append(item);
-  }
+  });
   const daysLeft = Math.max(1, Math.ceil((EXAM_START - new Date()) / 86400000));
   const unfinished = state.topics.filter((t) => t.official && t.status !== "revised").length;
   const perDay = unfinished ? Math.max(1, Math.ceil(unfinished / daysLeft)) : 0;
@@ -632,6 +638,10 @@ function applyTheme() {
   $("#themeToggle").textContent = state.theme === "dark" ? "Light mode" : "Dark mode";
   $("#pinButton").textContent = state.pinHash ? "Change or remove PIN" : "Set PIN lock";
   $("#lockButton").hidden = !state.pinHash;
+  document.documentElement.classList.toggle("animations-off", state.animations === false);
+  const animationToggle = $("#animationToggle");
+  animationToggle.textContent = state.animations === false ? "Animations off" : "Animations on";
+  animationToggle.setAttribute("aria-pressed", String(state.animations !== false));
 }
 function render() {
   renderCountdown(); renderStats(); renderTopics(); renderMocks();
@@ -691,6 +701,7 @@ function paintTimer() {
   const seconds = timerRemaining % 60;
   $("#timerDisplay").textContent = `${String(minutes).padStart(2, "0")}:${String(seconds).padStart(2, "0")}`;
   $("#timerStart").textContent = timerInterval ? "Pause" : (timerRemaining < timerMinutes * 60 ? "Resume" : "Start");
+  $("#timerDisplay").classList.toggle("running", Boolean(timerInterval));
 }
 function stopTimer() {
   if (timerInterval) clearInterval(timerInterval);
@@ -919,9 +930,57 @@ $("#pinButton").addEventListener("click", async () => {
   $("#securityStatus").textContent = "PIN lock is on for this browser.";
 });
 
+$("#animationToggle").addEventListener("click", () => {
+  state.animations = state.animations === false;
+  saveState();
+  applyTheme();
+  if (state.animations) observeReveals(document.querySelectorAll(".panel, .stat, .topic"));
+});
+
+// Gentle scroll-reveal animations. Content remains visible if
+// IntersectionObserver is unavailable or animations are turned off.
+const revealObserver = "IntersectionObserver" in window
+  ? new IntersectionObserver((entries) => {
+      for (const entry of entries) {
+        if (entry.isIntersecting) {
+          entry.target.classList.add("revealed");
+          revealObserver.unobserve(entry.target);
+        }
+      }
+    }, { threshold: 0.08, rootMargin: "0px 0px -30px 0px" })
+  : null;
+function observeReveals(elements) {
+  for (const element of elements) {
+    if (!revealObserver || state.animations === false) {
+      element.classList.add("revealed");
+    } else if (!element.classList.contains("revealed")) {
+      element.classList.add("reveal");
+      revealObserver.observe(element);
+    }
+  }
+}
+function celebrate(anchor) {
+  if (state.animations === false || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  const rect = anchor.getBoundingClientRect();
+  const colours = ["#3157d5", "#ffb020", "#20b26b", "#7c5cff", "#ff6b9d"];
+  for (let i = 0; i < 18; i += 1) {
+    const piece = document.createElement("span");
+    piece.className = "confetti-piece";
+    piece.style.left = `${rect.left + rect.width / 2}px`;
+    piece.style.top = `${rect.top + rect.height / 2}px`;
+    piece.style.background = colours[i % colours.length];
+    piece.style.setProperty("--dx", `${(Math.random() - 0.5) * 260}px`);
+    piece.style.setProperty("--dy", `${-40 - Math.random() * 170}px`);
+    piece.style.setProperty("--spin", `${Math.random() * 720 - 360}deg`);
+    document.body.append(piece);
+    setTimeout(() => piece.remove(), 950);
+  }
+}
+
 paintTimer();
 saveState();
 render();
+observeReveals(document.querySelectorAll(".panel, .stat"));
 checkLock();
 
 if ("serviceWorker" in navigator && location.protocol === "https:") {

@@ -33,6 +33,7 @@ desktops, with touch-friendly controls and safe-area support.
 - Mistake log by subject and error type
 - Search, subject/group/status filters and multiple sort options
 - Custom topics
+- Smooth animations with an on/off toggle and reduced-motion support
 - Light/dark mode, printable revision sheet and offline support after first visit
 - Optional PIN lock for casual-access protection
 - Checksum-verified backups and password-encrypted AES-GCM backups
