@@ -76,3 +76,7 @@ MIT
 ## Changelog
 
 See [CHANGELOG.md](CHANGELOG.md) for the professional release history.
+
+
+## APEX standard
+Part of Nilesh Bugalia's 9-project portfolio. Built in public, versioned, documented, and continuously upgraded.
