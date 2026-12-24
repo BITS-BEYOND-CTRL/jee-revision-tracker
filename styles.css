@@ -495,3 +495,5 @@ body, .card, .panel, input, select, textarea, .button {
 .room-scene,.focus-scene{overflow:hidden!important;max-width:100%!important}
 .scene-message{max-width:82%!important;font-size:.86rem!important;line-height:1.35!important;border-radius:18px!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important;z-index:5}
 @media(max-width:700px){.scene-message{bottom:3%!important;padding:8px 12px!important}.room-cat,.cat{transform:scale(.78)!important;transform-origin:bottom right}.room-lamp,.lamp{transform:scale(.82)!important;transform-origin:bottom right}*{backdrop-filter:none!important;-webkit-backdrop-filter:none!important}}
+
+@media(max-width:700px){.room-cat,.cat{right:12%!important;margin-right:18px!important}}
