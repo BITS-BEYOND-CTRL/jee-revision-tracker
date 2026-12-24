@@ -2,14 +2,19 @@
 <html lang="en">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="description" content="A complete, private JEE Main revision tracker covering all 54 syllabus units, spaced revision, study sessions, errors and mock-test analysis.">
   <meta name="referrer" content="no-referrer">
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'self'; manifest-src 'self'; worker-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'">
   <meta name="theme-color" content="#3157d5">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="apple-mobile-web-app-title" content="JEE Tracker">
   <title>JEE Revision Tracker</title>
   <link rel="manifest" href="manifest.webmanifest">
   <link rel="icon" href="icon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="icon.svg">
   <link rel="stylesheet" href="styles.css">
 </head>
 <body>
@@ -29,11 +34,12 @@
       <div>
         <p class="eyebrow">JEE Main 2027 · Session 1 · Complete syllabus</p>
         <h1>JEE Revision Tracker</h1>
-        <p class="lede">All 54 official JEE Main Paper 1 units — 20 Physics, 20 Chemistry and 14 Maths — with spaced revision, a daily plan, error tracking, mock analysis and private browser-only storage.</p>
+        <p class="lede">Works on Mac, Windows, Linux, Android, iPhone and iPad. All 54 official JEE Main Paper 1 units — 20 Physics, 20 Chemistry and 14 Maths — with spaced revision, a daily plan, error tracking, mock analysis and private browser-only storage.</p>
         <div class="hero-actions">
           <a class="button primary" href="#today">See today's plan</a>
           <a class="button ghost" href="#topics">Open full syllabus</a>
           <button class="button ghost" id="themeToggle" type="button">Dark mode</button>
+          <button class="button ghost" id="installButton" type="button">Install app</button>
           <button class="button ghost" id="lockButton" type="button" hidden>Lock</button>
         </div>
       </div>
@@ -205,6 +211,18 @@
           <p id="emptyErrors" class="empty">No mistakes logged yet. Add every repeated error here.</p>
         </div>
       </article>
+    </section>
+
+    <section class="panel" id="devices">
+      <p class="eyebrow">Use it anywhere</p>
+      <h2>Mac, Windows, Linux, Android &amp; iOS</h2>
+      <p class="muted">Open the same link in a modern browser on any device. The layout adapts to phones, tablets, laptops and desktops, and the tracker can be installed like an app where the browser supports it.</p>
+      <div class="device-grid">
+        <article><h3>Mac / Windows / Linux</h3><p>Use Chrome, Edge, Firefox or Safari. In Chrome or Edge, choose <strong>Install app</strong> above or the install icon in the address bar.</p></article>
+        <article><h3>Android</h3><p>Use Chrome or Edge, then tap <strong>Install app</strong> or browser menu → <strong>Add to Home screen</strong>.</p></article>
+        <article><h3>iPhone / iPad</h3><p>Use Safari, tap <strong>Share</strong>, then <strong>Add to Home Screen</strong>. It will open full-screen like an app.</p></article>
+      </div>
+      <p class="muted" id="installStatus">Your progress is saved separately in each browser. Use Export backup on one device and Import backup on another to move it.</p>
     </section>
 
     <section class="panel" id="security">

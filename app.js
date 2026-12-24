@@ -929,3 +929,41 @@ if ("serviceWorker" in navigator && location.protocol === "https:") {
     // The tracker still works online if offline registration is unavailable.
   });
 }
+
+
+// Cross-platform installation. Chrome/Edge on Android, Windows, Mac and
+// Linux can show a native install prompt; iOS uses Safari's Share menu.
+let deferredInstallPrompt = null;
+window.addEventListener("beforeinstallprompt", (event) => {
+  event.preventDefault();
+  deferredInstallPrompt = event;
+  $("#installStatus").textContent = "This browser can install the tracker as an app. Tap Install app to add it to your device.";
+});
+window.addEventListener("appinstalled", () => {
+  deferredInstallPrompt = null;
+  $("#installButton").textContent = "App installed";
+  $("#installStatus").textContent = "Installed. You can now open JEE Tracker from your home screen, dock, taskbar or app launcher.";
+});
+$("#installButton").addEventListener("click", async () => {
+  const isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent)
+    || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+  const isStandalone = window.matchMedia("(display-mode: standalone)").matches || navigator.standalone === true;
+  if (isStandalone) {
+    $("#installStatus").textContent = "You are already using the installed app version.";
+    document.querySelector("#devices").scrollIntoView({ behavior: "smooth" });
+    return;
+  }
+  if (deferredInstallPrompt) {
+    deferredInstallPrompt.prompt();
+    const choice = await deferredInstallPrompt.userChoice;
+    $("#installStatus").textContent = choice.outcome === "accepted"
+      ? "Installing JEE Tracker on this device…"
+      : "Installation was cancelled. You can still use the website normally.";
+    deferredInstallPrompt = null;
+    return;
+  }
+  $("#installStatus").textContent = isIOS
+    ? "On iPhone or iPad: open this page in Safari, tap Share, then Add to Home Screen."
+    : "If no install prompt appears, use your browser menu and choose Install app or Add to Home screen. The website also works without installing.";
+  document.querySelector("#devices").scrollIntoView({ behavior: "smooth" });
+});

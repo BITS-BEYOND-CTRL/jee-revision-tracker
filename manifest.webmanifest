@@ -1,13 +1,16 @@
 {
   "name": "JEE Revision Tracker",
   "short_name": "JEE Tracker",
-  "description": "Complete private JEE Main syllabus, revision, study timer, mistake log and mock analysis.",
+  "description": "Complete private JEE Main syllabus, revision, study timer, mistake log and mock analysis for Mac, Windows, Linux, Android and iOS.",
+  "id": "./",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
   "background_color": "#f4f6fb",
   "theme_color": "#3157d5",
   "icons": [
+    { "src": "icon.svg", "sizes": "192x192", "type": "image/svg+xml", "purpose": "any" },
+    { "src": "icon.svg", "sizes": "512x512", "type": "image/svg+xml", "purpose": "any maskable" },
     { "src": "icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" }
   ]
 }

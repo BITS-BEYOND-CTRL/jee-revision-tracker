@@ -9,6 +9,17 @@ It covers all **54 syllabus units**:
 - Chemistry: 20 units across Physical, Inorganic, Organic and Practical Chemistry
 - Mathematics: 14 units
 
+## Works on every major platform
+
+Open the same website on **Mac, Windows, Linux, Android, iPhone or iPad** in a
+modern browser. The responsive layout adapts to phones, tablets, laptops and
+desktops, with touch-friendly controls and safe-area support.
+
+- Chrome/Edge on Android, Windows, Mac or Linux: use **Install app** when offered.
+- iPhone/iPad: open in Safari, tap **Share**, then **Add to Home Screen**.
+- Progress is stored separately in each browser; use backup export/import to
+  move it between devices.
+
 ## Features
 
 - Complete unit-wise syllabus with subtopic summaries and suggested priority
