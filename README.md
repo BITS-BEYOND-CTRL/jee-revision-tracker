@@ -1,6 +1,19 @@
 # JEE Revision Tracker
 
+[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
+[![Live demo](https://img.shields.io/badge/live-demo-brightgreen)](https://bits-beyond-ctrl.github.io/jee-revision-tracker/)
+[![PWA](https://img.shields.io/badge/PWA-installable-blue)](#run-locally)
+[![No sign-up](https://img.shields.io/badge/no_sign--up-private_by_default-purple)](#privacy-and-security)
+[![PRs welcome](https://img.shields.io/badge/PRs-welcome-orange)](CONTRIBUTING.md)
+
 > 🌐 **Live website:** [https://bits-beyond-ctrl.github.io/jee-revision-tracker/](https://bits-beyond-ctrl.github.io/jee-revision-tracker/) — quick look, no install needed.
+
+Free, private, open-source revision tracker for JEE Main — all 54 syllabus units, spaced revision, mocks, mistake log. No account, progress stays in your browser.
+
+![JEE Revision Tracker preview](https://image.thum.io/get/width/900/https://bits-beyond-ctrl.github.io/jee-revision-tracker/)
+
+⭐ If this helps your JEE prep, star the repo — it helps other students find it.
+🐛 Found a wrong formula/bug? [Open an issue](https://github.com/BITS-BEYOND-CTRL/jee-revision-tracker/issues) · 🤝 [Contribute](CONTRIBUTING.md)
 
 A complete, private revision tracker for JEE Main Paper 1 (B.E./B.Tech.), live at
 https://bits-beyond-ctrl.github.io/jee-revision-tracker/
@@ -35,7 +48,7 @@ desktops, with touch-friendly controls and safe-area support.
 - Mistake log by subject and error type
 - Search, subject/group/status filters and multiple sort options
 - Custom topics
-- Animated lo-fi focus room with Rainy Night, Sakura Dawn, Cozy Sunset and Forest Morning scenes
+- Calm static lo-fi focus room with Rainy Night, Sakura Dawn, Cozy Sunset and Forest Morning scenes
 - Interactive lamp, window, vinyl player and cat
 - Browser-generated lo-fi chords and rain sound with volume control
 - Full-screen focus mode
@@ -81,7 +94,7 @@ See [CHANGELOG.md](CHANGELOG.md) for the professional release history.
 
 
 ## APEX standard
-Part of Nilesh Bugalia's 9-project portfolio. Built in public, versioned, documented, and continuously upgraded.
+Part of Nilesh Bugalia's 11-project portfolio. Built in public, versioned, documented, and continuously upgraded.
 
 ## AI API key policy (BYOK)
 

@@ -1,5 +1,10 @@
 # Changelog
 
+## [Unreleased] - 2026-12-25
+
+### Added
+- OSS launch polish: CONTRIBUTING guide, issue/PR templates, README badges + live preview.
+
 All notable changes to JEE Revision Tracker are documented in this file.
 The format follows Keep a Changelog principles, and versioning follows
 Semantic Versioning.
