@@ -1,5 +1,7 @@
 # JEE Revision Tracker
 
+> 🌐 **Live website:** [https://bits-beyond-ctrl.github.io/jee-revision-tracker/](https://bits-beyond-ctrl.github.io/jee-revision-tracker/) — quick look, no install needed.
+
 A complete, private revision tracker for JEE Main Paper 1 (B.E./B.Tech.), live at
 https://bits-beyond-ctrl.github.io/jee-revision-tracker/
 
